@@ -1,0 +1,40 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+model Letter {
+  id              Int        @id @default(autoincrement())
+  subject         String
+  from            String     // قيادة وحدات الدفاع الساحلى
+  to              String     // الجهة المرسل إليها
+  letterNumber    String     // رقم الشارة
+  letterDate      DateTime   // تاريخ الشارة
+  replyToNumber   String?    // رقم الاشارة ردا على
+  authorizedBy    String     // الامر بارسال
+  isSent          Boolean    @default(false) // حالة الارسال
+  department      String     // القسم المختص
+  directionId     Int
+  direction       Direction  @relation(fields: [directionId], references: [id])
+  attachments     Attachment[]
+  createdAt       DateTime   @default(now())
+}
+
+model Attachment {
+  id        Int      @id @default(autoincrement())
+  fileName  String
+  filePath  String
+  fileType  String
+  fileSize  Int
+  letterId  Int
+  letter    Letter   @relation(fields: [letterId], references: [id])
+}
+
+model Direction {
+  id      Int      @id @default(autoincrement())
+  code    String   @unique // IN / OUT / REP
+  name    String   @unique // وارد / صادر / رد
+  letters Letter[]
+}
+
